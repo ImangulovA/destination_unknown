@@ -245,7 +245,7 @@
 
   {#if view === 'end'}
     <div class="card end">
-      <h1>{record.result?.won ? '✈️ Нашли!' : 'Топливо кончилось'}</h1>
+      <h1>{record.result?.won ? '✈️ Нашли!' : record.result?.gaveUp ? 'Не нашли' : 'Перелёты кончились'}</h1>
       {#if record.result?.mystery}
         <p class="mystery">Загаданный город: <b>{record.result.mystery}</b>, {record.result.country}</p>
       {/if}

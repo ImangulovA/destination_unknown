@@ -1,11 +1,12 @@
-// Game state machine (pure, no DOM): flights, clues, hints, fuel, win/lose. Replayable from an event list,
+// Game state machine (pure, no DOM): flights, clues, hints, win/lose. Replayable from an event list,
 // which is exactly what is stored as resumable state: events = [{ g: cityIdx } | { h: 1 }].
 import { norm } from './norm.js';
 import { distanceKm, newKnowledge, flightClue, clueTextRu, nameClues, knownPositions, pattern, narrowingAxes, chooseAxis,
   direction, applyDirection } from './clues.js';
 
-export const FUEL_KM = 250000; // out of fuel when the running total is MORE than this ...
-export const MAX_FLIGHTS = 50; // ... or when the 50th flight is not the mystery city (research § 4: s > 25e4 || u >= 50)
+// Limit (Amal 04.12.26): at most 15 flights; the game is lost when the 15th flight is not the mystery city.
+// Kilometres are only counted (score detail, share line), never limited (the old 250,000 km fuel cap is gone).
+export const MAX_FLIGHTS = 15;
 export const MAX_HINTS = 3;
 export const HINT_ORDER = ['length', 'letter', 'direction']; // research: "next missing clue type"
 
@@ -33,7 +34,7 @@ export function fly(g, guess) {
   g.feed.push({ type: 'flight', city: guess, leg, km: g.km, toMystery: r.distance_km, clues: r.clues, texts, n: g.flights });
   g.current = guess;
   if (r.solved || guess.idx === g.mystery.idx) g.won = true;
-  else if (g.km > FUEL_KM || g.flights >= MAX_FLIGHTS) g.lost = true;
+  else if (g.flights >= MAX_FLIGHTS) g.lost = true;
   return { ok: true };
 }
 

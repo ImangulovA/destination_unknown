@@ -4,13 +4,14 @@
 300 seeded random cases. A case = one mystery city (any of the 5,000) and 1..6 flights (guess cities, 40 % forced to
 the mystery's name length so the same-position-letter clues are exercised), a puzzle key; expected = per flight
 {solved, distance_km, texts} from flight_clue() + clue_text_ru(), with the Knowledge carried across the flights.
-Run: ~/.cache/sporcle-dailies/venv-worldplay-data/bin/python tests/gen_parity_fixture.py
+Run: python tests/gen_parity_fixture.py  (plain Python 3; the build machine used ~/.cache/sporcle-dailies/venv-worldplay-data)
 """
-import json, random, sys
+import json, os, random, sys
 from collections import Counter
 from pathlib import Path
 
-DATA = Path.home() / "pet-sporcle-dailies/worldplay/data"
+# Sibling Drive folder personal_projects/sporcle-dailies/worldplay/data (override: WORLDPLAY_DATA).
+DATA = Path(os.environ.get("WORLDPLAY_DATA") or Path(__file__).resolve().parents[2] / "sporcle-dailies/worldplay/data")
 sys.path.insert(0, str(DATA))
 from clue_features import Knowledge, flight_clue, clue_text_ru  # noqa: E402
 from textnorm import norm  # noqa: E402

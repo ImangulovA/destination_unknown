@@ -6,12 +6,12 @@ import GameComponent from './GameComponent.svelte';
 import { mysteryRank } from './daily.js';
 import { fmtTime } from '../platform/timer.js';
 
-const DAYS = 1000; // days 0..999 are generated ahead (two 500-day cycles); the mystery is computed, not stored
+const DAYS = 1000; // days 0..999 are generated ahead (daily.js: day 0 frozen, then weekday tiers of the 1500 pool)
 
 export const GAME = {
   id: 'worldplay-ru', // storage + backend namespace; MUST stay stable
   title: 'Куда летим?',
-  tagline: 'Найдите загаданный город: летайте между городами и читайте подсказки.',
+  tagline: 'Найдите загаданный город не больше чем за 15 перелётов: летайте между городами и читайте подсказки.',
   anchorDate: [2026, 11, 5], // day 0 = 5 December 2026
 
   component: GameComponent,
@@ -26,7 +26,8 @@ export const GAME = {
   },
 
   // Spoiler-free: one square per flight, coloured by how far that city was from the mystery
-  // (distance d, km): d <= 500 green, <= 2000 yellow, <= 6000 orange, else red; the winning flight is a plane.
+  // (distance d, km): d <= 500 green, <= 2000 yellow, <= 6000 orange, else red; the winning flight is a plane,
+  // a lost game (15 flights used, or gave up) ends with ❌.
   //   <url> #<day> -- <flights> перелётов, <km> км[, подсказок H][, время]
   //   <squares>
   shareLine(result, dayIdx, url) {
@@ -38,7 +39,7 @@ export const GAME = {
     const verdict = result?.won ? `${n} ${plural(n, 'перелёт', 'перелёта', 'перелётов')}` : 'не нашёл';
     const hints = result?.hints ? `, подсказок ${result.hints}` : '';
     const t = result?.ms != null ? `, ${fmtTime(result.ms)}` : '';
-    return `${url} #${dayIdx} -- ${verdict}, ${km} км${hints}${t}\n${sq.join('')}${result?.won ? '' : '⛽'}`;
+    return `${url} #${dayIdx} -- ${verdict}, ${km} км${hints}${t}\n${sq.join('')}${result?.won ? '' : '❌'}`;
   }
 };
 

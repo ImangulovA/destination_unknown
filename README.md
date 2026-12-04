@@ -12,31 +12,39 @@ cd app && npm run dev            # dev server
 cd app && npm run build && npm run preview
 node tests/parity.test.mjs       # JS clue engine vs Python reference, 300 seeded pairs
 node tests/daily.test.mjs        # daily rotation tests
-python3 scripts/build_data.py    # rebuild cities.json + mystery_pool.js from the read-only worldplay inputs
+python scripts/build_data.py     # rebuild cities.json + mystery_pool.js from ../sporcle-dailies/worldplay/data
 ```
 
 Testing hook: open `/?debug=1` to get `window.__wp` (mystery, `fly(name)`, `hint()`, `state()`); not part of the game.
 
 ## Rules
 
-- Fuel: 250,000 km or 50 flights, whichever runs out first (`engine.js`: `FUEL_KM`, `MAX_FLIGHTS`).
+- Limit: at most 15 flights (`engine.js`: `MAX_FLIGHTS`); the game is lost when the 15th flight misses. Kilometres are
+  counted (end screen, share line) but not limited: the old 250,000 km fuel cap and the 50-flight cap were removed 04.12.26.
 - Hints: up to 3 (`MAX_HINTS`), each gives the first still-missing of: name length, one letter (next unknown position),
   N/S or E/W direction (`HINT_ORDER` in `engine.js`). Direction clues use С/Ю/З/В.
-- Score: `-flights` (fewer is better); share line is spoiler-free (one coloured square per flight).
+- Score: `-flights` (fewer is better); share line is spoiler-free (one coloured square per flight, ❌ if not found).
 - Progress (flight list, hints) survives reload: state is the event list `{events:[{g:cityIdx}|{h:1}]}`, replayed
   deterministically, stored under `worldplay-ru_day<N>` by the platform storage.
 
 ## Daily mystery rule (`app/src/lib/game/daily.js`)
 
-- Pool = top-500 core (`rank <= 500`) PLUS every extension city (`why == "ext"`) with `sl >= P10_SL_TOP500`.
-  `P10_SL_TOP500` = 10th percentile of Wikidata sitelinks over the top-500 core = `sorted(sl)[50]` = 134, computed in
-  `scripts/build_data.py` from the data (no hard-coded names). Added today: 8 cities, so N = 500 + 8 = 508.
-- Cycle c = floor(day / N), position = day mod N. Within a cycle every pool city appears exactly once, so days 0..507
-  give 508 distinct cities (test: days 0..499 = 500/500 distinct).
-- Continents are interleaved proportionally: the n cities of a continent get keys (j + 0.5)/n, shuffled by a seeded
-  PRNG (FNV-1a hash of `worldplay-ru:<cycle>:<continent>` -> mulberry32). Result, days 0..499: EU 197, AS 112, NA 87,
-  AF 63, SA 24, OC 17; longest same-continent run in a cycle: 2 days. Deterministic, no state.
-- Day 0 = 5 December 2026 (`anchorDate` in `index.js`).
+- Released days are frozen: day 0 (2026-12-05) keeps the old rule's mystery (`data/frozen_days.js`: rank 55 Мюнхен,
+  start Макао). Old rule: 508-city pool (top-500 core + 8 ext with sl >= 134), one 508-day cycle, commit 5ca51c1.
+- Pool (from day 1 = 2026-12-06) = the 1500 most famous cities by Wikidata sitelinks `sl` (cut-off sl >= 82) among
+  the cities that are the first (lowest rank) holder of their normalised name, in fame order (`data/mystery_pool.js`,
+  built by `scripts/build_data.py`). 78 lesser namesakes (e.g. Бирмингем, США; Сан-Хосе, Коста-Рика) are never
+  mysteries, so the name a player types (Enter / first autocomplete row = lowest rank) is the mystery. The win check
+  itself compares coordinates (same normalised name and < 1 km), so it was never ambiguous.
+- Weekday ramp: the pool minus frozen mysteries is cut into 7 equal tiers by fame; Monday draws from the most famous
+  tier, Sunday from the least famous (median fame rank per tier Mon..Sun: 109 320 533 712 883 1028 1161).
+  slot = floor((day + 5) / 7) + weekday; tier of L (~214) cities played in cycles of L slots. Tiers are disjoint, so
+  days 0..999 are 1000 distinct cities.
+- Continents are interleaved proportionally inside each tier: the n cities of a continent get keys (j + 0.5)/n, shuffled
+  by a seeded PRNG (FNV-1a of `worldplay-ru:t<weekday>:<cycle>:<continent>` -> mulberry32). Days 1..999: EU 496, AS 229,
+  NA 137, AF 68, SA 47, OC 22; longest same-continent run 7 days (Europe is half the pool).
+- Day 0 = 5 December 2026 (`anchorDate` in `index.js`). `node tests/dump_schedule.mjs > x.tsv` dumps days 0..999
+  (mystery + start) to diff before/after a rule change.
 
 ## Shipped data (gzip sizes = `gzip -c file | wc -c`)
 

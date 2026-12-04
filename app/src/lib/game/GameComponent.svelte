@@ -11,7 +11,7 @@
   import { fromLatinKeys, lettersRu } from './norm.js';
   import { pickStart } from './daily.js';
   import { createMap } from './globe.js';
-  import { newGame, fly, useHint, giveUp, replay, nextHint, knowledge, resultOf, isOver, FUEL_KM, MAX_FLIGHTS, MAX_HINTS } from './engine.js';
+  import { newGame, fly, useHint, giveUp, replay, nextHint, knowledge, resultOf, isOver, MAX_FLIGHTS, MAX_HINTS } from './engine.js';
 
   let { puzzle, dayIdx, saved = null, onstart, onprogress, onfinish } = $props();
 
@@ -152,7 +152,7 @@
     };
   }
 
-  const fuelPct = $derived(snap ? Math.min(100, (snap.km / FUEL_KM) * 100) : 0);
+  const fuelPct = $derived(snap ? Math.min(100, (snap.flights / MAX_FLIGHTS) * 100) : 0);
 </script>
 
 <div class="wp">
@@ -169,11 +169,11 @@
         {#if !snap}<div class="loading">Загрузка карты…</div>{/if}
       </div>
       {#if snap}
-        <div class="fuel" aria-label="Топливо">
+        <div class="fuel" aria-label="Перелёты">
           <div class="fuelbar"><span style="width:{fuelPct}%"></span></div>
           <div class="fuelnums">
             <span>Перелётов: <b>{snap.flights}</b> из {MAX_FLIGHTS}</span>
-            <span>Пройдено: <b>{fmt.format(snap.km)}</b> из {fmt.format(FUEL_KM)} км</span>
+            <span>Пройдено: <b>{fmt.format(snap.km)}</b> км</span>
           </div>
         </div>
       {/if}
