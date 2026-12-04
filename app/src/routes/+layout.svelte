@@ -27,6 +27,7 @@
 <header>
   <a class="brand" href="{base}/">{GAME.title}</a>
   <nav>
+    <a class="hub" href="https://imangulova.github.io/games/">◂ Все игры</a>
     <a href="{base}/archive">Архив</a>
     <a href="{base}/stats">Статистика</a>
     <button class="themebtn" onclick={toggle} aria-label="Сменить тему">
@@ -42,6 +43,14 @@
 <footer>
   <span>Города: <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0), <a href="https://www.wikidata.org/">Wikidata</a> (CC0).
     Карта: <a href="https://www.naturalearthdata.com/">Natural Earth</a> (общественное достояние).</span>
+  <span>Собрано на
+    <a href="https://github.com/ImangulovA/daily_github_game" target="_blank" rel="noopener">daily_github_game</a>
+  </span>
+  <span class="foot-links">
+    <a href="https://www.linkedin.com/in/imangulov" target="_blank" rel="noopener">LI</a>
+    <span class="dot">·</span>
+    <a href="https://imangulova.github.io/" target="_blank" rel="noopener">GH</a>
+  </span>
 </footer>
 
 <style>
@@ -135,8 +144,28 @@
     margin: 0 auto;
     padding: 16px;
   }
+  nav a.hub {
+    color: var(--muted);
+    font-weight: 700;
+  }
+  nav a.hub:hover {
+    color: var(--ink);
+  }
   footer a {
-    color: inherit;
+    color: var(--muted);
+    text-decoration: underline;
+    font-weight: 600;
+  }
+  footer a:hover {
+    color: var(--ink);
+  }
+  .foot-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .foot-links .dot {
+    opacity: 0.6;
   }
   footer {
     max-width: 1040px;
@@ -145,5 +174,10 @@
     color: var(--muted);
     font-size: 13px;
     text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
   }
 </style>

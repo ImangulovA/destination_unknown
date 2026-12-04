@@ -236,7 +236,7 @@
         <div class="tools">
           <button type="button" class="hintbtn" onclick={doHint} disabled={!snap.next || busy || snap.over}
                   title={snap.next ? 'Следующая подсказка: ' + HINT_LABEL[snap.next] : 'Подсказок больше нет'}>
-            💡 Подсказка {snap.hints}/{MAX_HINTS}{#if snap.next}<small> · {HINT_LABEL[snap.next]}</small>{/if}
+            💡 Подсказка {snap.hints}/{MAX_HINTS}{#if snap.next}<small>{' · ' + HINT_LABEL[snap.next]}</small>{/if}
           </button>
           <button type="button" class="ghost" onclick={doGiveUp} disabled={snap.over || busy}>
             {giveUpArmed ? 'Точно сдаться?' : 'Сдаться'}
