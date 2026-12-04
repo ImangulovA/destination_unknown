@@ -1,6 +1,6 @@
 <script>
   // ===========================================================================
-  // "Куда летим": find the mystery city by flying. Platform contract (docs/GAME_CONTRACT.md):
+  // "Куда летим?": find the mystery city by flying. Platform contract (docs/GAME_CONTRACT.md):
   //   props  puzzle {day, rank}, dayIdx, saved (= last onprogress blob)
   //   calls  onstart() once, onprogress(state), onfinish(result) once
   // Game rules live in engine.js, clue maths in clues.js (port of clue_features.py), schedule in daily.js.
@@ -189,7 +189,7 @@
         <div class="search">
           <input
             type="text" class="q" autocomplete="off" spellcheck="false" inputmode="text" enterkeyhint="go"
-            placeholder="Введите город или страну (от 2 букв)" aria-label="Город, куда лететь"
+            placeholder="Город или страна" aria-label="Город, куда лететь"
             role="combobox" aria-autocomplete="list" aria-expanded={rows.length > 0} aria-controls="wp-suggest"
             disabled={snap.over} value={query} oninput={onInput} onkeydown={onKey}
             onblur={() => setTimeout(() => { rows = []; map?.setPulse(null); }, 150)}

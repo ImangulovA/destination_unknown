@@ -1,5 +1,5 @@
 // ===========================================================================
-// GAME CONFIG -- "Куда летим" (working title), a Russian daily "find the mystery city by flying" game.
+// GAME CONFIG -- "Куда летим?", a Russian daily "find the mystery city by flying" game.
 // Contract with the platform: ../../../../docs/GAME_CONTRACT.md
 // ===========================================================================
 import GameComponent from './GameComponent.svelte';
@@ -10,7 +10,7 @@ const DAYS = 1000; // days 0..999 are generated ahead (two 500-day cycles); the 
 
 export const GAME = {
   id: 'worldplay-ru', // storage + backend namespace; MUST stay stable
-  title: 'Куда летим',
+  title: 'Куда летим?',
   tagline: 'Найдите загаданный город: летайте между городами и читайте подсказки.',
   anchorDate: [2026, 11, 5], // day 0 = 5 December 2026
 

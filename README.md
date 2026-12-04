@@ -1,4 +1,4 @@
-# Куда летим (worldplay-ru)
+# Куда летим? (worldplay-ru)
 
 Russian daily game: find the mystery city by flying between cities and reading clues. Own implementation
 (SvelteKit + adapter-static, Svelte 5, D3 canvas globe / Equal Earth flat map); no third-party game code or assets.

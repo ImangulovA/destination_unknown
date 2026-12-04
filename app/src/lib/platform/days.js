@@ -68,7 +68,7 @@ export function resolveDay(requested, now = new Date(), unlocked = false) {
 }
 
 // Localized date label for a day index.
-export function fmtDate(idx, locale = undefined) {
+export function fmtDate(idx, locale = 'ru-RU') {
   return dateForDay(idx).toLocaleDateString(locale, {
     day: 'numeric',
     month: 'long',
