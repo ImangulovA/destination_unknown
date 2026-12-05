@@ -33,6 +33,12 @@ export const GAME = {
     return result && result.won && typeof result.flights === 'number' ? -result.flights : null;
   },
 
+  // Results table (platform/results.js; RANK 'worldplay-ru' in games-accounts: fewer flights, then less time).
+  // Not found (15 flights used or gave up) -> won=false -> 'gave_up' by the platform default.
+  scoreLabel: 'Перелёты',
+  fmtScore: (s) => String(-s),
+  resultCols: (result) => ({ Подсказки: result?.hints ?? 0 }),
+
   // Spoiler-free: one square per flight, coloured by how far that city was from the mystery
   // (distance d, km): d <= 500 green, <= 2000 yellow, <= 6000 orange, else red; the winning flight is a plane,
   // a lost game (15 flights used, or gave up) ends with ❌.
