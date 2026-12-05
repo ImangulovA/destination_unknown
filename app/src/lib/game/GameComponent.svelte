@@ -43,10 +43,13 @@
       over: isOver(g), won: g.won, lost: g.lost, gaveUp: g.gaveUp, know: k, next: nextHint(g)
     };
   }
-  function drawState() {
+  // inFlight: the engine already knows the new city, but the plane is still in the air, so the map keeps
+  // showing the previous position (new direction cuts are drawn right away).
+  function drawState(inFlight = false) {
+    const seen = inFlight ? g.visited.slice(0, -1) : g.visited;
     const legs = [];
-    for (let i = 1; i < g.visited.length; i++) legs.push({ a: g.visited[i - 1], b: g.visited[i] });
-    map.set({ current: g.current, history: legs, visited: new Set(g.visited), cuts: g.cuts.slice(), target: g.mystery, won: g.won, flight: null });
+    for (let i = 1; i < seen.length; i++) legs.push({ a: seen[i - 1], b: seen[i] });
+    map.set({ current: seen[seen.length - 1], history: legs, visited: new Set(seen), cuts: g.cuts.slice(), target: g.mystery, won: g.won && !inFlight, flight: null });
   }
   function persist() { onprogress?.({ events: g.events.slice() }); }
   function begin() { if (!startedOnce) { startedOnce = true; onstart?.(); } }
@@ -89,11 +92,13 @@
     busy = true; message = ''; query = ''; rows = [];
     begin();
     const from = g.current;
-    map.set({ flight: null });
+    // Clues, fuel and the feed update now; the animation runs alongside and only the map waits for landing.
+    fly(g, city);
+    sync(); persist();
+    drawState(true);
     await map.flyTo(from, city, { instant });
     if (!alive) return false;
-    fly(g, city);
-    drawState(); sync(); persist();
+    drawState();
     busy = false;
     finishIfOver();
     return true;
