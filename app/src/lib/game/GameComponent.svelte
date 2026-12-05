@@ -127,10 +127,14 @@
     active = 0;
     map?.setPulse(rows[0]?.city ?? null);
   }
-  function setActive(i) { active = i; map?.setPulse(rows[i]?.city ?? null); }
+  let listEl = $state(null);
+  function setActive(i, scroll = false) {
+    active = i; map?.setPulse(rows[i]?.city ?? null);
+    if (scroll) listEl?.children[i]?.scrollIntoView({ block: 'nearest' });
+  }
   function onKey(e) {
-    if (e.key === 'ArrowDown' && rows.length) { e.preventDefault(); setActive((active + 1) % rows.length); }
-    else if (e.key === 'ArrowUp' && rows.length) { e.preventDefault(); setActive((active - 1 + rows.length) % rows.length); }
+    if (e.key === 'ArrowDown' && rows.length) { e.preventDefault(); setActive((active + 1) % rows.length, true); }
+    else if (e.key === 'ArrowUp' && rows.length) { e.preventDefault(); setActive((active - 1 + rows.length) % rows.length, true); }
     else if (e.key === 'Enter') { e.preventDefault(); submit(); }
     else if (e.key === 'Escape') { rows = []; map?.setPulse(null); }
   }
@@ -196,7 +200,7 @@
           />
           <button class="go" type="button" onclick={submit} disabled={snap.over || busy}>Лететь</button>
           {#if rows.length}
-            <ul id="wp-suggest" class="suggest" role="listbox">
+            <ul id="wp-suggest" class="suggest" role="listbox" bind:this={listEl}>
               {#each rows as r, i}
                 <li role="option" aria-selected={i === active}
                     onpointerdown={(e) => e.preventDefault()} onpointerenter={() => setActive(i)} onclick={() => doFly(r.city)}>

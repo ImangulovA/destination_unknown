@@ -1,11 +1,12 @@
 // City autocomplete. Rules follow worldplay/data/autocomplete.py (baseline "substring" + country "prefix",
 // ranking tier 0 prefix, 1 other word start, 2 inner substring, 3 city of a matched country; ties by fame rank)
-// with the UI limits of this game: from 2 letters, at most 8 rows.
+// with the UI limits of this game: from 2 letters, every match is listed (the list scrolls; a cap hid mystery cities
+// such as day 1 Бенидорм, 11th for "Бен").
 // The data source (the only place that knows the file format) is data.js loadCities().
 import { norm, wordStarts, fromLatinKeys, lettersRu } from './norm.js';
 
 export const MIN_QUERY = 2;
-export const MAX_ROWS = 8;
+export const MAX_ROWS = Infinity;
 
 /** Build the in-memory index from the parsed cities.json. */
 export function buildIndex(raw) {
