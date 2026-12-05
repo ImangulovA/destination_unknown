@@ -11,6 +11,8 @@
   import { fromLatinKeys, lettersRu } from './norm.js';
   import { pickStart } from './daily.js';
   import { createMap } from './globe.js';
+  import WinParty from './WinParty.svelte';
+  import { winStamp, fireConfetti, PARTY_MS } from './celebrate.js';
   import { newGame, fly, useHint, giveUp, replay, nextHint, knowledge, resultOf, isOver, MAX_FLIGHTS, MAX_HINTS } from './engine.js';
 
   let { puzzle, dayIdx, saved = null, onstart, onprogress, onfinish } = $props();
@@ -34,6 +36,9 @@
   let giveUpArmed = $state(false);
   let startedOnce = !!saved;
   let finished = false;
+  let reported = false;
+  let finishTimer = 0;
+  let party = $state.raw(null); // stamp props while the win overlay plays
   let alive = true;
 
   function sync() {
@@ -56,7 +61,21 @@
   function finishIfOver(delay = 900) {
     if (!isOver(g) || finished) return;
     finished = true;
-    setTimeout(() => { if (alive) onfinish?.(resultOf(g)); }, delay);
+    finishTimer = setTimeout(finishNow, delay);
+  }
+  function finishNow() {
+    clearTimeout(finishTimer);
+    if (!alive || reported) return;
+    reported = true;
+    onfinish?.(resultOf(g));
+  }
+  // Win moment: rings on the map, horns + confetti + stamp; the end screen opens after PARTY_MS or on a tap.
+  function celebrateWin(city) {
+    const r = resultOf(g);
+    map.celebrate(city);
+    party = winStamp(r);
+    setTimeout(() => fireConfetti(r.flights), 300);
+    finishIfOver(PARTY_MS);
   }
 
   onMount(async () => {
@@ -81,7 +100,7 @@
     if (isOver(g)) finishIfOver(0);
     if (new URLSearchParams(location.search).get('debug') === '1') exposeDebug(); // testing hook, not part of the game
   });
-  onDestroy(() => { alive = false; map?.destroy(); });
+  onDestroy(() => { alive = false; clearTimeout(finishTimer); map?.destroy(); });
 
   // ---------- actions ----------
   async function doFly(city, { instant = false } = {}) {
@@ -100,7 +119,8 @@
     if (!alive) return false;
     drawState();
     busy = false;
-    finishIfOver();
+    if (g.won && !instant) celebrateWin(city);
+    else finishIfOver();
     return true;
   }
 
@@ -165,6 +185,7 @@
 </script>
 
 <div class="wp">
+  {#if party}<WinParty stamp={party} onskip={finishNow} />{/if}
   {#if loadError}
     <p class="err">{loadError}</p>
   {/if}

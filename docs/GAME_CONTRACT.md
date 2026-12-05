@@ -38,6 +38,17 @@ Rules:
 - `dayIndexes()` may include **negative** indexes (a pre-anchor day is handy for
   a private pre-launch test).
 
+## 1a. Optional win hooks (`routes/+page.svelte`, only when `result.won`)
+
+First used by `destination_unknown` («Куда летим?»):
+
+- `WinStamp` (Svelte component) + `winStamp(result)` -> its props: replaces the end-screen heading;
+  the page passes `animate` only when the win happened in this page view, not on a reopened day.
+- `resultImage(record, dayIdx)` -> `Promise<File|null>`: an image built in the browser (never on a
+  server), shown on the end screen and shared via `lib/platform/shareImage.js`;
+  `resultImageLabel` is its button text.
+- The win moment itself (confetti, overlay) lives inside the game component, before `onfinish`.
+
 ## 2. Component contract — `app/src/lib/game/GameComponent.svelte`
 
 Props in:

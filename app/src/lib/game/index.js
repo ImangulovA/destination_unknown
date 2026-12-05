@@ -3,6 +3,8 @@
 // Contract with the platform: ../../../../docs/GAME_CONTRACT.md
 // ===========================================================================
 import GameComponent from './GameComponent.svelte';
+import WinStamp from './WinStamp.svelte';
+import { winStamp } from './celebrate.js';
 import { mysteryRank } from './daily.js';
 import { fmtTime } from '../platform/timer.js';
 
@@ -38,6 +40,13 @@ export const GAME = {
   scoreLabel: 'Перелёты',
   fmtScore: (s) => String(-s),
   resultCols: (result) => ({ Подсказки: result?.hints ?? 0 }),
+
+  // Optional end-screen hooks for a won day (routes/+page.svelte): the "Вуху!" stamp instead of the plain heading,
+  // and a route postcard drawn in the browser (routeImage.js, loaded on demand). The postcard shows the answer.
+  WinStamp,
+  winStamp,
+  resultImage: (record, dayIdx) => import('./routeImage.js').then((m) => m.buildRouteImage(record, dayIdx)),
+  resultImageLabel: 'Картинка маршрута (с ответом!)',
 
   // Spoiler-free: one square per flight, coloured by how far that city was from the mystery
   // (distance d, km): d <= 500 green, <= 2000 yellow, <= 6000 orange, else red; the winning flight is a plane,

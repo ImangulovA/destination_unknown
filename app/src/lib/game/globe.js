@@ -43,7 +43,7 @@ export function createMap(canvas, { onCityClick, onHover, cityList }) {
   const graticule = geoGraticule10();
   const st = {
     mode: 'globe', center: [10, 25], zoom: 1.3, width: 0, height: 0, dpr: 1, base: 1,
-    current: null, history: [], visited: new Set(), cuts: [], target: null, won: false, flight: null, pulse: null,
+    current: null, history: [], visited: new Set(), cuts: [], target: null, won: false, flight: null, pulse: null, rings: null,
     dots: [] // clickable background cities
   };
   let land, borders, countries, colors = {}, alive = true, pulseRaf = 0;
@@ -150,6 +150,7 @@ export function createMap(canvas, { onCityClick, onHover, cityList }) {
     drawCities(p);
     if (f && f.t > 0 && f.t < 1) drawPlane(p, f);
     drawPulse();
+    drawRings();
   }
 
   function drawCities(p) {
@@ -197,6 +198,29 @@ export function createMap(canvas, { onCityClick, onHover, cityList }) {
     const ph = (performance.now() % 1200) / 1200;
     ctx.save(); ctx.globalAlpha = 1 - ph; ctx.strokeStyle = colors.pulse; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.arc(c.xy[0], c.xy[1], 6 + 16 * ph, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+  }
+  // Win: two rings spread from the landed city (900 ms), then the map is redrawn plain.
+  function drawRings() {
+    const r = st.rings;
+    if (!r || !r.c.xy) return;
+    const t = (performance.now() - r.start) / 900;
+    ctx.save(); ctx.strokeStyle = colors.pulse; ctx.lineWidth = 3;
+    for (const lag of [0, 0.3]) {
+      const k = (t - lag) / (1 - 0.3);
+      if (k <= 0 || k >= 1) continue;
+      ctx.globalAlpha = 1 - k;
+      ctx.beginPath(); ctx.arc(r.c.xy[0], r.c.xy[1], 8 + 52 * k, 0, 2 * Math.PI); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function celebrate(c) {
+    st.rings = { c, start: performance.now() };
+    const loop = (now) => {
+      if (!alive) return;
+      draw();
+      if (now - st.rings.start < 900) requestAnimationFrame(loop); else { st.rings = null; draw(); }
+    };
+    requestAnimationFrame(loop);
   }
   function setPulse(c) {
     st.pulse = c;
@@ -312,7 +336,7 @@ export function createMap(canvas, { onCityClick, onHover, cityList }) {
     set(patch) { Object.assign(st, patch); draw(); },
     setDots(cities) { st.dots = cities; draw(); },
     centerOn(c) { st.center = lonlat(c); st.zoom = st.mode === 'globe' ? 1.3 : 1; draw(); },
-    flyTo, setPulse, resize, draw,
+    flyTo, setPulse, celebrate, resize, draw,
     kmBetween: (a, b) => geoDistance(lonlat(a), lonlat(b)) * EARTH_KM,
     destroy() { alive = false; ro.disconnect(); cancelAnimationFrame(pulseRaf); }
   };

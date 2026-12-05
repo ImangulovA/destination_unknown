@@ -4,11 +4,12 @@
   // backend events, the end screen and the share loop. The actual puzzle is the
   // pluggable <GAME.component>. You should rarely need to touch this per fork.
   // ===========================================================================
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount, onDestroy, untrack } from 'svelte';
   import { base } from '$app/paths';
   import { GAME } from '$lib/game/index.js';
   import { resolveDay, todayIndex, fmtDate, msUntilLocalMidnight } from '$lib/platform/days.js';
   import { shareResult } from '$lib/platform/share.js';
+  import { shareImageFile } from '$lib/platform/shareImage.js';
   import { loadDay as loadRecord, saveDay } from '$lib/platform/storage.js';
   import { makeTimer, fmtTime } from '$lib/platform/timer.js';
   import { submitStart, submitFinish, fetchAgg, statsEnabled } from '$lib/platform/api.js';
@@ -26,6 +27,27 @@
   let place = $state(null); // { place, players } in the day's results table
   let untilMidnight = $state('');
   let streak = $state(null); // { current, max, counted } for the end screen
+  let justWon = $state(false); // finished a win in this page view (animate the stamp), not a reopened day
+  let postcard = $state.raw(null); // { file, url } from GAME.resultImage, built when a won end screen shows
+  let postcardMsg = $state('');
+
+  // Optional route postcard (GAME.resultImage): built in the browser as soon as a won end screen shows, so the
+  // share button can call navigator.share straight from the click (Safari drops the gesture after an await).
+  $effect(() => {
+    if (view !== 'end' || !record?.result?.won || !GAME.resultImage) return;
+    let off = false, url = null;
+    GAME.resultImage(untrack(() => $state.snapshot(record)), dayIdx).then((file) => {
+      if (off || !file) return;
+      url = URL.createObjectURL(file);
+      postcard = { file, url };
+    }).catch(() => {});
+    return () => { off = true; postcard = null; postcardMsg = ''; if (url) URL.revokeObjectURL(url); };
+  });
+  async function sharePostcard() {
+    if (!postcard) return;
+    const how = await shareImageFile(postcard.file, GAME.title);
+    postcardMsg = how === 'downloaded' ? 'Картинка скачана.' : '';
+  }
 
   // Re-read the streak whenever the end screen shows (localStorage is the source).
   $effect(() => {
@@ -131,6 +153,7 @@
     record.elapsedMs = ms;
     record.result = { ...result, ms };
     persist();
+    justWon = !!result?.won;
     view = 'end';
     // Wait for the finish to be recorded before reading aggregates, so the end
     // screen counts our own solve. (settle: true adds a short buffer on top, in
@@ -244,7 +267,11 @@
 
   {#if view === 'end'}
     <div class="card end">
-      <h1>{record.result?.won ? '✈️ Нашли!' : record.result?.gaveUp ? 'Не нашли' : 'Перелёты кончились'}</h1>
+      {#if record.result?.won && GAME.WinStamp}
+        <div class="winstamp"><GAME.WinStamp {...GAME.winStamp(record.result)} animate={justWon} /></div>
+      {:else}
+        <h1>{record.result?.won ? '✈️ Нашли!' : record.result?.gaveUp ? 'Не нашли' : 'Перелёты кончились'}</h1>
+      {/if}
       {#if record.result?.mystery}
         <p class="mystery">Загаданный город: <b>{record.result.mystery}</b>, {record.result.country}</p>
       {/if}
@@ -286,6 +313,17 @@
         <a class="ghost" href="{base}/stats">Вся статистика →</a>
       </div>
       {#if shared}<p class="copied">{shared}</p>{/if}
+      {#if record.result?.won && GAME.resultImage}
+        <div class="postcard">
+          {#if postcard}
+            <img src={postcard.url} alt="Карта перелётов этого дня" width="1080" height="1350" />
+          {:else}
+            <div class="ph" aria-hidden="true"></div>
+          {/if}
+          <button class="ghost-btn" onclick={sharePostcard} disabled={!postcard}>{GAME.resultImageLabel || 'Картинка'}</button>
+          {#if postcardMsg}<p class="copied">{postcardMsg}</p>{/if}
+        </div>
+      {/if}
       {#if shareFallback}
         <textarea
           class="share-fallback"
@@ -381,6 +419,40 @@
     margin: 8px 0 0;
   }
   .intro,
+  .winstamp {
+    margin: 8px 0 18px;
+  }
+  .postcard {
+    margin: 18px auto 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .postcard img,
+  .postcard .ph {
+    width: min(100%, 260px);
+    height: auto;
+    aspect-ratio: 1080 / 1350;
+    border: var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    background: var(--surface-2);
+  }
+  .ghost-btn {
+    font: inherit;
+    font-weight: 600;
+    padding: 8px 16px;
+    border: var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .ghost-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
   .end {
     text-align: center;
     max-width: 600px;
