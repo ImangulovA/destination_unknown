@@ -9,7 +9,8 @@
   import { GAME } from '$lib/game/index.js';
   import { resolveDay, todayIndex, fmtDate, msUntilLocalMidnight } from '$lib/platform/days.js';
   import { shareResult } from '$lib/platform/share.js';
-  import { shareImageFile } from '$lib/platform/shareImage.js';
+  import AcctPrompt from '$lib/platform/AcctPrompt.svelte';
+  import { shareImageFile, downloadFile } from '$lib/platform/shareImage.js';
   import { loadDay as loadRecord, saveDay } from '$lib/platform/storage.js';
   import { makeTimer, fmtTime } from '$lib/platform/timer.js';
   import { submitStart, submitFinish, fetchAgg, statsEnabled } from '$lib/platform/api.js';
@@ -46,7 +47,7 @@
   async function sharePostcard() {
     if (!postcard) return;
     const how = await shareImageFile(postcard.file, GAME.title);
-    postcardMsg = how === 'downloaded' ? 'Картинка скачана.' : '';
+    postcardMsg = how === 'copied' ? 'Картинка скопирована: вставьте её в чат (Ctrl+V).' : how === 'downloaded' ? 'Картинка скачана.' : '';
   }
 
   // Re-read the streak whenever the end screen shows (localStorage is the source).
@@ -322,6 +323,7 @@
           {/if}
           <button class="ghost-btn" onclick={sharePostcard} disabled={!postcard}>{GAME.resultImageLabel || 'Картинка'}</button>
           {#if postcardMsg}<p class="copied">{postcardMsg}</p>{/if}
+          {#if postcard}<button class="linkish" onclick={() => downloadFile(postcard.file)}>Скачать PNG</button>{/if}
         </div>
       {/if}
       {#if shareFallback}
@@ -334,6 +336,8 @@
           onclick={(e) => e.currentTarget.select()}
         ></textarea>
       {/if}
+
+      <AcctPrompt />
 
       <p class="nextgame">Новая игра через {untilMidnight}</p>
     </div>
@@ -447,6 +451,16 @@
     border-radius: 10px;
     background: var(--surface);
     color: var(--ink);
+    cursor: pointer;
+  }
+  .linkish {
+    font: inherit;
+    font-size: 14px;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--muted);
+    text-decoration: underline;
     cursor: pointer;
   }
   .ghost-btn:disabled {
