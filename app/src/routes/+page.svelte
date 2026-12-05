@@ -47,7 +47,7 @@
   async function sharePostcard() {
     if (!postcard) return;
     const how = await shareImageFile(postcard.file, GAME.title);
-    postcardMsg = how === 'copied' ? 'Картинка скопирована: вставьте её в чат (Ctrl+V).' : how === 'downloaded' ? 'Картинка скачана.' : '';
+    postcardMsg = how === 'copied' ? 'Картинка скопирована: можно вставлять в чат.' : how === 'downloaded' ? 'Картинка скачана.' : '';
   }
 
   // Re-read the streak whenever the end screen shows (localStorage is the source).
